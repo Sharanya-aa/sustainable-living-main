@@ -1,0 +1,81 @@
+version: '3.8'
+services:
+  frontend:
+    build: ./frontend
+    container_name: eco_frontend
+    ports:
+      - '5173:5173'
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    working_dir: /app
+    command: npx vite --host
+    depends_on:
+      - auth-service
+      - user-service
+      - product-service
+      - waste-service
+  mongo:
+    image: mongo:latest
+    container_name: eco_mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+  auth-service:
+    build: ./auth-service
+    container_name: auth_service
+    ports:
+      - '5002:5002'
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/auth_db
+      - JWT_SECRET=supersecretkey
+      - PORT=5002
+    depends_on:
+      - mongo
+  # volumes removed to prevent node_modules overwrite
+    working_dir: /app
+    command: npm start
+  user-service:
+    build: ./user-service
+    container_name: user_service
+    ports:
+      - '5003:5003'
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/user_db
+      - JWT_SECRET=supersecretkey
+      - PORT=5003
+    depends_on:
+      - mongo
+  # volumes removed to prevent node_modules overwrite
+    working_dir: /app
+    command: npm start
+  product-service:
+    build: ./product-service
+    container_name: product_service
+    ports:
+      - '5004:5004'
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/product_db
+      - JWT_SECRET=supersecretkey
+      - PORT=5004
+    depends_on:
+      - mongo
+  # volumes removed to prevent node_modules overwrite
+    working_dir: /app
+    command: npm start
+  waste-service:
+    build: ./waste-service
+    container_name: waste_service
+    ports:
+      - '5005:5005'
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/waste_db
+      - JWT_SECRET=supersecretkey
+      - PORT=5005
+    depends_on:
+      - mongo
+  # volumes removed to prevent node_modules overwrite
+    working_dir: /app
+    command: npm start
+volumes:
+  mongo_data:
